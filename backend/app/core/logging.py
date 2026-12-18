@@ -1,0 +1,17 @@
+import logging
+import sys
+
+
+def setup_logging(debug: bool = False) -> logging.Logger:
+    """Configure structured console logging without exposing secrets."""
+    level = logging.DEBUG if debug else logging.INFO
+    logging.basicConfig(
+        level=level,
+        format='%(asctime)s | %(levelname)-8s | %(name)s | %(message)s',
+        handlers=[logging.StreamHandler(sys.stdout)],
+        force=True,
+    )
+    return logging.getLogger('expense_tracker')
+
+
+logger = setup_logging()

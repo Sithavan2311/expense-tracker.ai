@@ -1,0 +1,32 @@
+# Production Docker Compose Overlay
+# Usage on cloud host:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+services:
+  db:
+    ports: []
+
+  redis:
+    ports: []
+
+  backend:
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://${APP_DB_USER:-expense_tracker_app}:${APP_DB_PASSWORD}@db:5432/${POSTGRES_DB:-expense_tracker}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      FRONTEND_URL: ${FRONTEND_URL}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-no-reply@expensetracker.local}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+    ports: []
+
+  frontend:
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx-https.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${TLS_CERT_DIR:-/etc/letsencrypt}:/etc/letsencrypt:ro

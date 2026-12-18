@@ -1,0 +1,8 @@
+{
+  "name": "expense-tracker",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node start-dev.mjs"
+  }
+}

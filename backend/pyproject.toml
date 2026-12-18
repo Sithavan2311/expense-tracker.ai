@@ -1,0 +1,13 @@
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "BLE", "RUF"]
+ignore = [
+    "B008",   # FastAPI dependency injection uses Depends() in parameter defaults
+    "E501",   # Allow descriptive strings/docstrings
+]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
