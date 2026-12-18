@@ -1,4 +1,5 @@
 import React from 'react';
+import { Plus, X } from 'lucide-react';
 import { Dialog } from '../ui/Dialog';
 import { Alert } from '../ui/Alert';
 import { Button } from '../ui/Button';
@@ -101,6 +102,20 @@ export function TransactionFormDialog({
         )}
 
         <div>
+          <Label htmlFor="tx-merchant">
+            {mode === 'expense' ? 'Merchant / Store (where you bought)' : 'Merchant / Payer (optional)'}
+          </Label>
+          <Input
+            id="tx-merchant"
+            placeholder={mode === 'expense' ? 'e.g., Amazon, DMart, Electricity Board' : 'e.g., Client name, Bank'}
+            value={form.merchant || ''}
+            error={Boolean(formErrors.merchant)}
+            onChange={(e) => setForm({ ...form, merchant: e.target.value })}
+          />
+          <FieldError message={formErrors.merchant} />
+        </div>
+
+        <div>
           <Label htmlFor="tx-desc">Description</Label>
           <Textarea
             id="tx-desc"
@@ -111,6 +126,74 @@ export function TransactionFormDialog({
           />
           <FieldError message={formErrors.description} />
         </div>
+
+        {mode === 'expense' && (
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <span className="text-sm font-medium text-slate-700">Split expense with others</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setForm({ ...form, splits: [...(form.splits || []), { person_name: '', amount: '' }] })
+                }
+              >
+                <Plus className="h-4 w-4" />
+                Add split
+              </Button>
+            </div>
+            {(form.splits || []).map((split, idx) => (
+              <div key={idx} className="mb-2 flex gap-2">
+                <Input
+                  placeholder="Person name"
+                  aria-label="Split person name"
+                  value={split.person_name}
+                  onChange={(e) => {
+                    const splits = [...form.splits];
+                    splits[idx] = { ...splits[idx], person_name: e.target.value };
+                    setForm({ ...form, splits });
+                  }}
+                />
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="Amount"
+                  aria-label="Split amount"
+                  className="w-32"
+                  value={split.amount}
+                  onChange={(e) => {
+                    const splits = [...form.splits];
+                    splits[idx] = { ...splits[idx], amount: e.target.value };
+                    setForm({ ...form, splits });
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Remove split"
+                  onClick={() => setForm({ ...form, splits: form.splits.filter((_, i) => i !== idx) })}
+                >
+                  <X className="h-4 w-4 text-rose-500" />
+                </Button>
+              </div>
+            ))}
+            <FieldError message={formErrors.splits} />
+            {(form.splits || []).length > 0 && (
+              <p className="mt-1 text-xs text-slate-500">
+                Your share:{' '}
+                {Math.max(
+                  0,
+                  (Number(form.amount) || 0) -
+                    (form.splits || []).reduce((sum, s) => sum + (Number(s.amount) || 0), 0)
+                ).toFixed(2)}{' '}
+                {currency || 'USD'}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="flex justify-end gap-3 pt-2">
           <Button variant="outline" onClick={onClose}>

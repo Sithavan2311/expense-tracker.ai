@@ -24,14 +24,40 @@ settings = get_settings()
 setup_logging(settings.DEBUG)
 
 
+def _run_migrations() -> None:
+    """Apply alembic migrations (sync, in a thread) so schema is current
+    even if the platform start command only launches gunicorn."""
+    from pathlib import Path
+
+    from alembic import command
+    from alembic.config import Config
+
+    backend_root = Path(__file__).resolve().parents[1]
+    cfg = Config(str(backend_root / 'alembic.ini'))
+    cfg.set_main_option('script_location', str(backend_root / 'alembic'))
+    command.upgrade(cfg, 'head')
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    # Safety net: create any missing tables on startup (e.g. if the platform
-    # start command skipped `alembic upgrade head`). Idempotent for existing
-    # tables; migrations remain the source of truth for schema changes.
+    # 1) Migrations first (adds new columns/tables to existing DBs).
+    # 2) Safety net: create any missing tables on startup (e.g. fresh DB
+    #    where the platform start command skipped alembic).
+    # 3) Backfill starter categories for users registered before new packs.
+    try:
+        import anyio
+
+        await anyio.to_thread.run_sync(_run_migrations)
+    except Exception as exc:  # noqa: BLE001 — fall through to create_all
+        logger.warning('Startup migration skipped: %s', type(exc).__name__)
     try:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+        from app.db.session import AsyncSessionLocal
+        from app.repositories.user_repository import ensure_starter_categories
+
+        async with AsyncSessionLocal() as session:
+            await ensure_starter_categories(session)
     except Exception as exc:  # noqa: BLE001 — never block startup on this check
         logger.warning('Startup table check skipped: %s', type(exc).__name__)
     yield

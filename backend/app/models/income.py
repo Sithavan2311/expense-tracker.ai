@@ -27,6 +27,7 @@ class Income(Base, TimestampMixin):
     )
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     source: Mapped[str] = mapped_column(String(100), nullable=False)
+    merchant: Mapped[str] = mapped_column(String(255), default='', nullable=False)
     description: Mapped[str] = mapped_column(String(255), default='', nullable=False)
     income_date: Mapped[date] = mapped_column(Date, nullable=False)
 

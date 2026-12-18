@@ -26,8 +26,15 @@ class Expense(Base, TimestampMixin):
         String(36), ForeignKey('categories.id', ondelete='RESTRICT'), nullable=False
     )
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    merchant: Mapped[str] = mapped_column(String(255), default='', nullable=False)
     description: Mapped[str] = mapped_column(String(255), default='', nullable=False)
     expense_date: Mapped[date] = mapped_column(Date, nullable=False)
 
     user = relationship('User', back_populates='expenses')
     category = relationship('Category', back_populates='expenses')
+    splits = relationship(
+        'ExpenseSplit',
+        back_populates='expense',
+        cascade='all, delete-orphan',
+        order_by='ExpenseSplit.created_at',
+    )

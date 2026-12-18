@@ -287,13 +287,24 @@ export const localAdapter = {
     );
     if (!cat) throw new Error('Valid expense category is required.');
     const now = new Date().toISOString();
+    const splits = (payload.splits || []).map((s, i) => ({
+      id: createId('split'),
+      person_name: s.person_name,
+      amount: Number(Number(s.amount).toFixed(2)),
+      _idx: i,
+    }));
     const item = {
       id: createId('exp'),
       user_id: user.id,
       category_id: cat.id,
       amount: Number(Number(payload.amount).toFixed(2)),
+      merchant: (payload.merchant || '').trim(),
       description: (payload.description || '').trim(),
       expense_date: payload.expense_date,
+      splits: splits.map(({ _idx, ...rest }) => rest),
+      your_share: Number(
+        (Number(payload.amount) - splits.reduce((sum, s) => sum + s.amount, 0)).toFixed(2)
+      ),
       created_at: now,
       updated_at: now,
     };
@@ -312,12 +323,22 @@ export const localAdapter = {
       (c) => c.id === payload.category_id && c.user_id === user.id && c.type === 'expense'
     );
     if (!cat) throw new Error('Valid expense category is required.');
+    const splits = (payload.splits || []).map((s) => ({
+      id: createId('split'),
+      person_name: s.person_name,
+      amount: Number(Number(s.amount).toFixed(2)),
+    }));
     db.expenses[idx] = {
       ...db.expenses[idx],
       category_id: cat.id,
       amount: Number(Number(payload.amount).toFixed(2)),
+      merchant: (payload.merchant || '').trim(),
       description: (payload.description || '').trim(),
       expense_date: payload.expense_date,
+      splits,
+      your_share: Number(
+        (Number(payload.amount) - splits.reduce((sum, s) => sum + s.amount, 0)).toFixed(2)
+      ),
       updated_at: new Date().toISOString(),
     };
     evaluateBudgetAlerts(db, user, payload.expense_date.slice(0, 7));

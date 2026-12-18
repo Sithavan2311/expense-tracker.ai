@@ -167,8 +167,10 @@ class TransactionService:
             user_id=user.id,
             category_id=payload.category_id,
             amount=payload.amount,
+            merchant=payload.merchant,
             description=payload.description,
             expense_date=payload.expense_date,
+            splits=payload.splits,
         )
         await evaluate_budget_alerts_for_month(self.db, user, payload.expense_date.strftime('%Y-%m'))
         await self._invalidate_user_analytics_cache(user.id)
@@ -189,8 +191,10 @@ class TransactionService:
             existing,
             category_id=payload.category_id,
             amount=payload.amount,
+            merchant=payload.merchant,
             description=payload.description,
             expense_date=payload.expense_date,
+            splits=payload.splits,
         )
         await evaluate_budget_alerts_for_month(self.db, user, payload.expense_date.strftime('%Y-%m'))
         await self._invalidate_user_analytics_cache(user.id)
@@ -237,6 +241,7 @@ class TransactionService:
             category_id=payload.category_id,
             amount=payload.amount,
             source=payload.source,
+            merchant=payload.merchant,
             description=payload.description,
             income_date=payload.income_date,
         )
@@ -259,6 +264,7 @@ class TransactionService:
             category_id=payload.category_id,
             amount=payload.amount,
             source=payload.source,
+            merchant=payload.merchant,
             description=payload.description,
             income_date=payload.income_date,
         )

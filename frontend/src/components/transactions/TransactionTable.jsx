@@ -47,8 +47,19 @@ export function TransactionTable({
                   {record.source || '—'}
                 </TableCell>
               )}
-              <TableCell className="max-w-xs truncate text-slate-500">
-                {record.description || '—'}
+              <TableCell className="max-w-xs text-slate-500">
+                <div className="truncate">{record.description || '—'}</div>
+                {record.merchant && (
+                  <div className="truncate text-xs text-slate-400">at {record.merchant}</div>
+                )}
+                {record.splits?.length > 0 && (
+                  <div className="mt-1">
+                    <Badge variant="indigo">
+                      Split ×{record.splits.length} · You:{' '}
+                      {formatCurrency(record.your_share ?? record.amount, currency)}
+                    </Badge>
+                  </div>
+                )}
               </TableCell>
               <TableCell
                 className={`whitespace-nowrap text-right font-semibold ${

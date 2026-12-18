@@ -2,7 +2,15 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 from app.schemas.category import CategoryResponse
 
@@ -28,11 +36,39 @@ def _validate_tx_date(value: date) -> date:
     return value
 
 
+class ExpenseSplitIn(BaseModel):
+    person_name: str = Field(..., min_length=1, max_length=100)
+    amount: Decimal = Field(..., gt=0, max_digits=12, decimal_places=2)
+
+    @field_validator('person_name')
+    @classmethod
+    def clean_person_name(cls, value: str) -> str:
+        trimmed = value.strip()
+        if not trimmed:
+            raise ValueError('Split person name is required.')
+        return trimmed
+
+    @field_validator('amount')
+    @classmethod
+    def check_split_amount(cls, value: Decimal) -> Decimal:
+        return _validate_tx_amount(value)
+
+
+class ExpenseSplitResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    person_name: str
+    amount: JsonFloat
+
+
 class ExpenseBase(BaseModel):
     category_id: str = Field(..., min_length=1, max_length=36)
     amount: Decimal = Field(..., gt=0, max_digits=12, decimal_places=2)
+    merchant: str = Field(default='', max_length=255)
     description: str = Field(default='', max_length=255)
     expense_date: date
+    splits: list[ExpenseSplitIn] = Field(default_factory=list, max_length=20)
 
     @field_validator('amount')
     @classmethod
@@ -44,10 +80,17 @@ class ExpenseBase(BaseModel):
     def check_date(cls, value: date) -> date:
         return _validate_tx_date(value)
 
-    @field_validator('description')
+    @field_validator('description', 'merchant')
     @classmethod
-    def clean_description(cls, value: str) -> str:
+    def clean_text(cls, value: str) -> str:
         return value.strip()
+
+    @model_validator(mode='after')
+    def check_splits_total(self) -> 'ExpenseBase':
+        total = sum((s.amount for s in self.splits), Decimal('0'))
+        if total > self.amount:
+            raise ValueError('Split amounts cannot exceed the total expense amount.')
+        return self
 
 
 class ExpenseCreate(ExpenseBase):
@@ -65,11 +108,20 @@ class ExpenseResponse(BaseModel):
     user_id: str
     category_id: str
     amount: JsonFloat
+    merchant: str = ''
     description: str
     expense_date: date
     category: CategoryResponse | None = None
+    splits: list[ExpenseSplitResponse] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
+
+    @computed_field
+    @property
+    def your_share(self) -> float:
+        """Amount after subtracting other people's split shares."""
+        shared = sum((Decimal(str(s.amount)) for s in self.splits), Decimal('0'))
+        return float(Decimal(str(self.amount)) - shared)
 
 
 class PaginatedExpensesResponse(BaseModel):
@@ -84,6 +136,7 @@ class IncomeBase(BaseModel):
     category_id: str = Field(..., min_length=1, max_length=36)
     amount: Decimal = Field(..., gt=0, max_digits=12, decimal_places=2)
     source: str = Field(..., min_length=1, max_length=100)
+    merchant: str = Field(default='', max_length=255)
     description: str = Field(default='', max_length=255)
     income_date: date
 
@@ -105,7 +158,7 @@ class IncomeBase(BaseModel):
             raise ValueError('Income source is required.')
         return trimmed
 
-    @field_validator('description')
+    @field_validator('description', 'merchant')
     @classmethod
     def clean_description(cls, value: str) -> str:
         return value.strip()
@@ -127,6 +180,7 @@ class IncomeResponse(BaseModel):
     category_id: str
     amount: JsonFloat
     source: str
+    merchant: str = ''
     description: str
     income_date: date
     category: CategoryResponse | None = None

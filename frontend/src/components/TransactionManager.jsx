@@ -53,7 +53,9 @@ export function TransactionManager({
     category_id: '',
     date: getTodayISO(),
     source: '',
+    merchant: '',
     description: '',
+    splits: [],
   });
 
   function openCreateModal() {
@@ -63,7 +65,9 @@ export function TransactionManager({
       category_id: categories[0]?.id || '',
       date: getTodayISO(),
       source: '',
+      merchant: '',
       description: '',
+      splits: [],
     });
     setFormErrors({});
     setModalOpen(true);
@@ -76,7 +80,12 @@ export function TransactionManager({
       category_id: record.category_id,
       date: record[dateField],
       source: record.source || '',
+      merchant: record.merchant || '',
       description: record.description || '',
+      splits: (record.splits || []).map((s) => ({
+        person_name: s.person_name,
+        amount: String(s.amount),
+      })),
     });
     setFormErrors({});
     setModalOpen(true);
@@ -94,6 +103,28 @@ export function TransactionManager({
     }
     const descErr = validateDescription(form.description);
     if (descErr) errors.description = descErr;
+    if (form.merchant && form.merchant.trim().length > 255) {
+      errors.merchant = 'Merchant must be at most 255 characters.';
+    }
+    if (mode === 'expense' && form.splits.length > 0) {
+      const totalAmount = Number(form.amount);
+      let splitTotal = 0;
+      for (const s of form.splits) {
+        if (!s.person_name.trim()) {
+          errors.splits = 'Split person name is required.';
+          break;
+        }
+        const amt = Number(s.amount);
+        if (!amt || amt <= 0) {
+          errors.splits = 'Split amount must be greater than zero.';
+          break;
+        }
+        splitTotal += amt;
+      }
+      if (!errors.splits && totalAmount > 0 && splitTotal > totalAmount) {
+        errors.splits = 'Split amounts cannot exceed the total expense amount.';
+      }
+    }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   }
@@ -108,8 +139,16 @@ export function TransactionManager({
         amount: Number(form.amount),
         category_id: form.category_id,
         [dateField]: form.date,
+        merchant: form.merchant.trim(),
         description: form.description.trim(),
         ...(mode === 'income' ? { source: form.source.trim() } : {}),
+        ...(mode === 'expense'
+          ? {
+              splits: form.splits
+                .filter((s) => s.person_name.trim() && Number(s.amount) > 0)
+                .map((s) => ({ person_name: s.person_name.trim(), amount: Number(s.amount) })),
+            }
+          : {}),
       };
 
       if (editingItem) {

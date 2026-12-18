@@ -4,10 +4,11 @@ from decimal import Decimal
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.models.category import Category
 from app.models.expense import Expense
+from app.models.expense_split import ExpenseSplit
 from app.models.income import Income
 
 
@@ -38,6 +39,8 @@ class TransactionRepository:
             filters.append(model.category_id == category_id)
 
         query = select(model).options(joinedload(model.category)).where(*filters)
+        if model is Expense:
+            query = query.options(selectinload(Expense.splits))
 
         trimmed = search.strip()
         if trimmed:
@@ -48,6 +51,8 @@ class TransactionRepository:
             ]
             if hasattr(model, 'source'):
                 search_clauses.append(model.source.ilike(pattern, escape='\\'))
+            if hasattr(model, 'merchant'):
+                search_clauses.append(model.merchant.ilike(pattern, escape='\\'))
             query = query.join(Category, model.category_id == Category.id).where(
                 or_(*search_clauses)
             )
@@ -85,6 +90,8 @@ class TransactionRepository:
             .options(joinedload(model.category))
             .where(model.id == record_id, model.user_id == user_id)
         )
+        if model is Expense:
+            stmt = stmt.options(selectinload(Expense.splits))
         return await self.db.scalar(stmt)
 
     async def create_expense(
@@ -93,17 +100,29 @@ class TransactionRepository:
         user_id: str,
         category_id: str,
         amount: Decimal,
+        merchant: str = '',
         description: str,
         expense_date: date,
+        splits: list | None = None,
     ) -> Expense:
         expense = Expense(
             user_id=user_id,
             category_id=category_id,
             amount=amount,
+            merchant=merchant,
             description=description,
             expense_date=expense_date,
         )
         self.db.add(expense)
+        await self.db.flush()
+        for split in splits or []:
+            self.db.add(
+                ExpenseSplit(
+                    expense_id=expense.id,
+                    person_name=split.person_name,
+                    amount=split.amount,
+                )
+            )
         await self.db.commit()
         return await self.get_by_id_for_user(Expense, expense.id, user_id)
 
@@ -113,14 +132,34 @@ class TransactionRepository:
         *,
         category_id: str,
         amount: Decimal,
+        merchant: str = '',
         description: str,
         expense_date: date,
+        splits: list | None = None,
     ) -> Expense:
         expense.category_id = category_id
         expense.amount = amount
+        expense.merchant = merchant
         expense.description = description
         expense.expense_date = expense_date
+        # Replace splits wholesale with the submitted list
+        existing = await self.db.scalars(
+            select(ExpenseSplit).where(ExpenseSplit.expense_id == expense.id)
+        )
+        for old in list(existing.all()):
+            await self.db.delete(old)
+        await self.db.flush()
+        for split in splits or []:
+            self.db.add(
+                ExpenseSplit(
+                    expense_id=expense.id,
+                    person_name=split.person_name,
+                    amount=split.amount,
+                )
+            )
         await self.db.commit()
+        # expire_on_commit=False keeps stale relationship collections; reload splits only
+        self.db.expire(expense, ['splits'])
         return await self.get_by_id_for_user(Expense, expense.id, expense.user_id)
 
     async def create_income(
@@ -130,6 +169,7 @@ class TransactionRepository:
         category_id: str,
         amount: Decimal,
         source: str,
+        merchant: str = '',
         description: str,
         income_date: date,
     ) -> Income:
@@ -138,6 +178,7 @@ class TransactionRepository:
             category_id=category_id,
             amount=amount,
             source=source,
+            merchant=merchant,
             description=description,
             income_date=income_date,
         )
@@ -152,12 +193,14 @@ class TransactionRepository:
         category_id: str,
         amount: Decimal,
         source: str,
+        merchant: str = '',
         description: str,
         income_date: date,
     ) -> Income:
         income.category_id = category_id
         income.amount = amount
         income.source = source
+        income.merchant = merchant
         income.description = description
         income.income_date = income_date
         await self.db.commit()
