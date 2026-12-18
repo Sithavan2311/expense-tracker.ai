@@ -3,6 +3,7 @@ import { Bell, Check, Save } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { dashboardService } from '../services/financeService';
+import { CURRENCIES } from '../utils/formatters';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card';
 import { Input, Select, Label, FieldError } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
@@ -73,10 +74,11 @@ export function SettingsPage() {
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
                 >
-                  <option value="USD">USD ($)</option>
-                  <option value="INR">INR (₹)</option>
-                  <option value="EUR">EUR (€)</option>
-                  <option value="GBP">GBP (£)</option>
+                  {CURRENCIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.label}
+                    </option>
+                  ))}
                 </Select>
               </div>
               <div>

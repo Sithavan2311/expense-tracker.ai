@@ -5,7 +5,12 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.core.security import validate_password_strength
 
-AllowedCurrency = Literal['USD', 'INR', 'EUR', 'GBP']
+AllowedCurrency = Literal[
+    'USD', 'INR', 'EUR', 'GBP', 'AED', 'JPY', 'AUD', 'CAD', 'SGD', 'NZD',
+    'CHF', 'CNY', 'HKD', 'SEK', 'NOK', 'DKK', 'PLN', 'THB', 'MYR', 'IDR',
+    'PHP', 'ZAR', 'BRL', 'MXN', 'TRY', 'SAR', 'QAR', 'KWD', 'LKR', 'BDT',
+    'NPR', 'PKR', 'KRW', 'VND',
+]
 
 
 class UserRegister(BaseModel):

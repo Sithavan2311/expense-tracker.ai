@@ -1,3 +1,6 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -7,16 +10,32 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import models as _models  # noqa: F401 — register all ORM models on Base.metadata
 from app.api.v1 import api_router
 from app.core.config import get_settings
 from app.core.limiter import limiter
 from app.core.logging import logger, setup_logging
-from app.db.session import get_db
+from app.db.base import Base
+from app.db.session import engine, get_db
 
 MAX_REQUEST_BODY_BYTES = 1_048_576  # 1 MB max payload limit
 
 settings = get_settings()
 setup_logging(settings.DEBUG)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    # Safety net: create any missing tables on startup (e.g. if the platform
+    # start command skipped `alembic upgrade head`). Idempotent for existing
+    # tables; migrations remain the source of truth for schema changes.
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+    except Exception as exc:  # noqa: BLE001 — never block startup on this check
+        logger.warning('Startup table check skipped: %s', type(exc).__name__)
+    yield
+
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -24,6 +43,7 @@ app = FastAPI(
     description='Expense Tracker REST API (Async + Rate Limited + Hardened)',
     docs_url='/docs',
     redoc_url='/redoc',
+    lifespan=lifespan,
 )
 
 app.state.limiter = limiter

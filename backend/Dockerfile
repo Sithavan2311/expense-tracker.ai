@@ -18,4 +18,5 @@ USER appuser
 EXPOSE 8000
 
 # Supports Railway dynamic $PORT & $WEB_CONCURRENCY while remaining compatible with Docker Compose
-CMD ["sh", "-c", "gunicorn -k uvicorn.workers.UvicornWorker -w ${WEB_CONCURRENCY:-4} -b 0.0.0.0:${PORT:-8000} app.main:app"]
+# Run DB migrations first so tables exist even if the platform start command skips alembic
+CMD ["sh", "-c", "alembic upgrade head && gunicorn -k uvicorn.workers.UvicornWorker -w ${WEB_CONCURRENCY:-4} -b 0.0.0.0:${PORT:-8000} app.main:app"]
