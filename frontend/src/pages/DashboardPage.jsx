@@ -21,16 +21,19 @@ import {
   Cell,
 } from 'recharts';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { dashboardService } from '../services/financeService';
-import { formatCurrency, formatDate } from '../utils/formatters';
+import { CURRENCIES, formatCurrency, formatDate } from '../utils/formatters';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { Alert, EmptyState, Spinner } from '../components/ui/Alert';
-import { Input } from '../components/ui/Input';
+import { Input, Select } from '../components/ui/Input';
 
 export function DashboardPage() {
-  const { user } = useAuth();
+  const { user, updateProfile } = useAuth();
+  const { showToast } = useToast();
+  const [currencySaving, setCurrencySaving] = useState(false);
   const [summary, setSummary] = useState(null);
   const [insights, setInsights] = useState(null);
   const [question, setQuestion] = useState('');
@@ -64,6 +67,20 @@ export function DashboardPage() {
       active = false;
     };
   }, []);
+
+  async function handleCurrencyChange(e) {
+    const currency = e.target.value;
+    if (!currency || currency === user?.currency) return;
+    setCurrencySaving(true);
+    try {
+      await updateProfile({ currency });
+      showToast(`Currency changed to ${currency}.`);
+    } catch (err) {
+      showToast(err.message || 'Could not change currency.', 'error');
+    } finally {
+      setCurrencySaving(false);
+    }
+  }
 
   async function handleAskAi(e) {
     e.preventDefault();
@@ -131,7 +148,26 @@ export function DashboardPage() {
           </h1>
           <p className="text-sm text-slate-500">Real-time snapshot of your income, expenses, and balance</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-end gap-2">
+          <div>
+            <label htmlFor="dashboard-currency" className="mb-1 block text-xs font-medium text-slate-500">
+              Currency
+            </label>
+            <Select
+              id="dashboard-currency"
+              className="w-36"
+              value={user?.currency || 'USD'}
+              onChange={handleCurrencyChange}
+              disabled={currencySaving}
+              aria-label="Display currency"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
+                </option>
+              ))}
+            </Select>
+          </div>
           <Link to="/income">
             <Button variant="emerald" size="sm">
               <Plus className="h-4 w-4" />
