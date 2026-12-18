@@ -29,8 +29,9 @@ def _run_migrations() -> None:
     even if the platform start command only launches gunicorn."""
     from pathlib import Path
 
-    from alembic import command
     from alembic.config import Config
+
+    from alembic import command
 
     backend_root = Path(__file__).resolve().parents[1]
     cfg = Config(str(backend_root / 'alembic.ini'))
