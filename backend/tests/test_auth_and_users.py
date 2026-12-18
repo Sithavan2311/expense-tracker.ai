@@ -12,6 +12,7 @@ from app.core.config import Settings
 from app.core.security import create_access_token
 from app.models.category import Category
 from app.models.expense import Expense
+from app.repositories.user_repository import DEFAULT_STARTER_CATEGORIES
 
 
 def register_sample_user(client, email='sithavan@example.com', password='Password@123'):
@@ -45,7 +46,7 @@ class TestAuthAndUsers:
                 select(Category).where(Category.user_id == data['user']['id'])
             )
         ).all()
-        assert len(cats) == 6
+        assert len(cats) == len(DEFAULT_STARTER_CATEGORIES)
 
     def test_tc_be_02_valid_login(self, client):
         register_sample_user(client)

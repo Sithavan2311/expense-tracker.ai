@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 
+from app.repositories.user_repository import DEFAULT_STARTER_CATEGORIES
+
 
 def create_user_headers(client, email='user1@example.com'):
     res = client.post(
@@ -22,7 +24,7 @@ class TestCategoriesExpensesIncome:
         headers, _ = create_user_headers(client)
         list_res = client.get('/api/v1/categories', headers=headers)
         assert list_res.status_code == 200
-        assert len(list_res.json()) == 6
+        assert len(list_res.json()) == len(DEFAULT_STARTER_CATEGORIES)
 
         create_res = client.post(
             '/api/v1/categories',

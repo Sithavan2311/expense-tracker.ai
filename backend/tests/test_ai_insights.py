@@ -20,7 +20,8 @@ def setup_user_with_transactions(client, email='aiuser@example.com'):
     headers = {'Authorization': f"Bearer {reg['access_token']}"}
     user_id = reg['user']['id']
 
-    exp_cat = client.get('/api/v1/categories?type=expense', headers=headers).json()[0]
+    exp_cats = client.get('/api/v1/categories?type=expense', headers=headers).json()
+    exp_cat = next((c for c in exp_cats if c['name'] == 'Food & Dining'), exp_cats[0])
     inc_cat = client.get('/api/v1/categories?type=income', headers=headers).json()[0]
     today = date.today().isoformat()
 
