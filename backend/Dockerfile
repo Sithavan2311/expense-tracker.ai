@@ -17,5 +17,5 @@ USER appuser
 
 EXPOSE 8000
 
-# Run with multi-worker Gunicorn + Uvicorn workers; run `alembic upgrade head` in a separate migrate job
-CMD ["gunicorn", "-k", "uvicorn.workers.UvicornWorker", "-w", "4", "-b", "0.0.0.0:8000", "app.main:app"]
+# Supports Railway dynamic $PORT & $WEB_CONCURRENCY while remaining compatible with Docker Compose
+CMD ["sh", "-c", "gunicorn -k uvicorn.workers.UvicornWorker -w ${WEB_CONCURRENCY:-4} -b 0.0.0.0:${PORT:-8000} app.main:app"]

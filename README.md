@@ -78,7 +78,7 @@ docker compose up --build
 ---
 
 ## Running Tests
-- **Backend (`49` tests):**
+- **Backend (`52` tests):**
   ```powershell
   cd "D:\Sithavan Project\expense-tracker\backend"
   .\.venv\Scripts\python.exe -m pytest -v
@@ -93,13 +93,17 @@ See [TEST_PLAN.md](TEST_PLAN.md) for the complete QA matrix and [CODE_REVIEW.md]
 
 ---
 
-## Cloud Deployment Guide
-1. **Database:** Provision PostgreSQL (Render, Railway, Supabase, or Neon) and copy its `DATABASE_URL`.
-2. **Backend (Render / Railway / Fly.io):**
-   - Root directory: `backend/` (uses `backend/Dockerfile`).
-   - Set `APP_ENV=production`, a strong 32+ char `JWT_SECRET_KEY`, `DATABASE_URL`, `CORS_ORIGINS=https://your-frontend-domain.vercel.app`, and optional `AI_API_KEY`.
-3. **Frontend (Vercel / Netlify):**
-   - Root directory: `frontend/`
-   - Build command: `npm run build`, Output directory: `dist`
-   - Set `VITE_API_BASE_URL=https://your-backend-domain/api/v1`.
-4. **CI/CD:** Push to GitHub (`main` branch) to trigger `.github/workflows/ci.yml`, which automatically runs all backend & frontend tests and validates `docker-compose.yml`.
+## Deploying on Railway (Recommended All-in-One)
+1. **Create a Railway Project** and add **PostgreSQL** + **Redis** databases.
+2. **Backend Service** (`Root Directory: backend`, auto-uses `backend/railway.toml` + `backend/Dockerfile` + runs `alembic upgrade head`):
+   - `APP_ENV=production`
+   - `DATABASE_URL=${{Postgres.DATABASE_URL}}` *(auto-converted to `postgresql+psycopg://`)*
+   - `REDIS_URL=${{Redis.REDIS_URL}}`
+   - `JWT_SECRET_KEY=<strong-32+-char-random-secret>`
+   - `CORS_ORIGINS=https://<your-frontend>.up.railway.app`
+   - `FRONTEND_URL=https://<your-frontend>.up.railway.app`
+   - Optional: `AI_API_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`
+3. **Frontend Service** (`Root Directory: frontend`, auto-uses `frontend/railway.toml` + `frontend/Dockerfile`):
+   - `BACKEND_URL=http://${{Backend.RAILWAY_PRIVATE_DOMAIN}}:${{Backend.PORT}}` *(keeps `/api/` same-origin so `HttpOnly` refresh cookies work without cross-site issues; or use `https://<your-backend>.up.railway.app`)*
+   - Generate a public domain on Frontend (`https://<your-frontend>.up.railway.app`) and set `CORS_ORIGINS` + `FRONTEND_URL` on Backend to match it.
+4. **CI/CD:** Push to GitHub (`main` branch) to trigger `.github/workflows/ci.yml`; connect Railway auto-deploy to `main` so passing builds deploy automatically.

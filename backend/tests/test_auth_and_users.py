@@ -468,3 +468,11 @@ class TestAuthAndUsers:
             assert 'If an account with that email exists' in res.json()['message']
         finally:
             get_settings.cache_clear()
+
+    def test_tc_be_14i_database_url_normalizes_railway_postgres_schemes(self):
+        from app.core.config import Settings
+
+        s1 = Settings(DATABASE_URL='postgres://u:p@postgres.railway.internal:5432/railway')
+        s2 = Settings(DATABASE_URL='postgresql://u:p@postgres.railway.internal:5432/railway')
+        assert s1.DATABASE_URL == 'postgresql+psycopg://u:p@postgres.railway.internal:5432/railway'
+        assert s2.DATABASE_URL == 'postgresql+psycopg://u:p@postgres.railway.internal:5432/railway'

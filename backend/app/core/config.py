@@ -60,6 +60,11 @@ class Settings(BaseSettings):
 
     @model_validator(mode='after')
     def resolve_and_validate_config(self) -> 'Settings':
+        if self.DATABASE_URL.startswith('postgres://'):
+            self.DATABASE_URL = self.DATABASE_URL.replace('postgres://', 'postgresql+psycopg://', 1)
+        elif self.DATABASE_URL.startswith('postgresql://'):
+            self.DATABASE_URL = self.DATABASE_URL.replace('postgresql://', 'postgresql+psycopg://', 1)
+
         if 'YOUR_PG_PASSWORD' in self.DATABASE_URL and self.POSTGRES_PASSWORD and 'YOUR_PG_PASSWORD' not in self.POSTGRES_PASSWORD:
             encoded_user = quote_plus(self.POSTGRES_USER)
             encoded_pw = quote_plus(self.POSTGRES_PASSWORD)
