@@ -107,3 +107,9 @@ See [TEST_PLAN.md](TEST_PLAN.md) for the complete QA matrix and [CODE_REVIEW.md]
    - `BACKEND_URL=http://${{Backend.RAILWAY_PRIVATE_DOMAIN}}:${{Backend.PORT}}` *(keeps `/api/` same-origin so `HttpOnly` refresh cookies work without cross-site issues; or use `https://<your-backend>.up.railway.app`)*
    - Generate a public domain on Frontend (`https://<your-frontend>.up.railway.app`) and set `CORS_ORIGINS` + `FRONTEND_URL` on Backend to match it.
 4. **CI/CD:** Push to GitHub (`main` branch) to trigger `.github/workflows/ci.yml`; connect Railway auto-deploy to `main` so passing builds deploy automatically.
+
+## Live App
+
+**Expense Tracker (free income & expense tracker app):** https://expense-tracker-ai.up.railway.app/
+
+Track income & expenses, budgets, EMI/bill categories and split expenses with friends — 34 currencies incl. INR (₹), works in India and worldwide for students, freelancers and businesses.

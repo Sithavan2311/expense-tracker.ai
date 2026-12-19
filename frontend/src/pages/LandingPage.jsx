@@ -16,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card'
 const FEATURES = [
   {
     title: 'Track Income & Expenses',
-    desc: 'Color-coded ledgers with instant search, category filters, and pagination.',
+    desc: 'Color-coded ledgers with instant search, category filters, merchant tracking, and split expenses with friends.',
     icon: TrendingUp,
     accent: 'emerald',
     iconBg: 'bg-emerald-100 text-emerald-600',
@@ -51,7 +51,7 @@ const FEATURES = [
   },
   {
     title: 'Custom Categories',
-    desc: 'Organize spending and earnings with custom colorful tags and icons.',
+    desc: '41 ready categories for business, freelancers, students and travel — flights, trains, buses, groceries, electricity & water bills, and EMIs.',
     icon: TrendingDown,
     accent: 'rose',
     iconBg: 'bg-rose-100 text-rose-600',
@@ -86,14 +86,15 @@ export function LandingPage() {
           Built with React, FastAPI & PostgreSQL
         </span>
         <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-          Take Control of Every{' '}
+          Expense Tracker: Take Control of Every{' '}
           <span className="bg-gradient-to-r from-emerald-400 via-sky-400 to-rose-400 bg-clip-text text-transparent">
-            Dollar & Goal
+            Rupee & Dollar
           </span>
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-base text-slate-300 sm:text-lg">
-          A modern, color-coded personal finance workspace to track expenses, monitor income,
-          enforce budgets, and uncover AI-powered spending insights.
+          A free expense tracker app for India and worldwide — track expenses and monitor income,
+          enforce budgets, split expenses with friends, and uncover AI-powered spending insights in
+          34 currencies including INR (₹).
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
