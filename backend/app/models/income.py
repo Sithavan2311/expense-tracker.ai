@@ -26,6 +26,7 @@ class Income(Base, TimestampMixin):
         String(36), ForeignKey('categories.id', ondelete='RESTRICT'), nullable=False
     )
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), default='USD', nullable=False)
     source: Mapped[str] = mapped_column(String(100), nullable=False)
     merchant: Mapped[str] = mapped_column(String(255), default='', nullable=False)
     description: Mapped[str] = mapped_column(String(255), default='', nullable=False)

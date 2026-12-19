@@ -56,7 +56,7 @@ export function TransactionTable({
                   <div className="mt-1">
                     <Badge variant="indigo">
                       Split ×{record.splits.length} · You:{' '}
-                      {formatCurrency(record.your_share ?? record.amount, currency)}
+                      {formatCurrency(record.your_share ?? record.amount, record.currency || currency)}
                     </Badge>
                   </div>
                 )}
@@ -67,7 +67,7 @@ export function TransactionTable({
                 }`}
               >
                 {accent === 'rose' ? '-' : '+'}
-                {formatCurrency(record.amount, currency)}
+                {formatCurrency(record.amount, record.currency || currency)}
               </TableCell>
               <TableCell className="text-right">
                 <div className="inline-flex gap-1">

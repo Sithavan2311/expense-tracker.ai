@@ -41,26 +41,23 @@ def _run_migrations() -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    # 1) Migrations first (adds new columns/tables to existing DBs).
-    # 2) Safety net: create any missing tables on startup (e.g. fresh DB
-    #    where the platform start command skipped alembic).
-    # 3) Backfill starter categories for users registered before new packs.
+    # Migrations are the source of truth (added columns/tables, category
+    # backfill via 0004). create_all is only an emergency fallback if the
+    # migration step itself fails (e.g. fresh DB, platform skipped alembic).
+    migration_ok = True
     try:
         import anyio
 
         await anyio.to_thread.run_sync(_run_migrations)
     except Exception as exc:  # noqa: BLE001 — fall through to create_all
+        migration_ok = False
         logger.warning('Startup migration skipped: %s', type(exc).__name__)
-    try:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
-        from app.db.session import AsyncSessionLocal
-        from app.repositories.user_repository import ensure_starter_categories
-
-        async with AsyncSessionLocal() as session:
-            await ensure_starter_categories(session)
-    except Exception as exc:  # noqa: BLE001 — never block startup on this check
-        logger.warning('Startup table check skipped: %s', type(exc).__name__)
+    if not migration_ok:
+        try:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+        except Exception as exc:  # noqa: BLE001 — never block startup on this check
+            logger.warning('Startup table check skipped: %s', type(exc).__name__)
     yield
 
 
@@ -133,7 +130,15 @@ async def health_check(db: AsyncSession = Depends(get_db)) -> JSONResponse:
         await db.execute(text('SELECT 1'))
         return JSONResponse(
             status_code=status.HTTP_200_OK,
-            content={'status': 'ok', 'service': settings.APP_NAME, 'database': 'connected'},
+            content={
+                'status': 'ok',
+                'service': settings.APP_NAME,
+                'database': 'connected',
+                'password_reset_email': (
+                    'configured' if settings.SMTP_HOST.strip() else 'not_configured'
+                ),
+                'redis': 'configured' if settings.REDIS_URL.strip() else 'memory_fallback',
+            },
         )
     except (SQLAlchemyError, RuntimeError, OSError) as exc:
         logger.error('Health check failed on DB probe: %s', type(exc).__name__)

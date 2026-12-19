@@ -108,6 +108,7 @@ class ExpenseResponse(BaseModel):
     user_id: str
     category_id: str
     amount: JsonFloat
+    currency: str = 'USD'
     merchant: str = ''
     description: str
     expense_date: date
@@ -179,6 +180,7 @@ class IncomeResponse(BaseModel):
     user_id: str
     category_id: str
     amount: JsonFloat
+    currency: str = 'USD'
     source: str
     merchant: str = ''
     description: str

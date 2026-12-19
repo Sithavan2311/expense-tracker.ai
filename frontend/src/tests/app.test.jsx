@@ -29,7 +29,7 @@ describe('Frontend Integration & Security Tests', () => {
 
   it('TC-FE-06: renders Landing Page with navigation CTAs', async () => {
     renderAt('/');
-    expect(await screen.findByText(/Expense Tracker/i)).toBeInTheDocument();
+    expect((await screen.findAllByText(/Expense Tracker/i)).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: /Get Started/i })).toBeInTheDocument();
   });
 

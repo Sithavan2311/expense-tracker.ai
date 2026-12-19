@@ -21,6 +21,7 @@ class RecentTransactionItem(BaseModel):
     title: str
     category: str
     amount: float
+    currency: str = 'USD'
     date: date
 
 
@@ -43,6 +44,7 @@ class ReportTransactionItem(BaseModel):
     category_color: str
     description: str
     amount: float
+    currency: str = 'USD'
 
 
 class TransactionReportResponse(BaseModel):

@@ -338,7 +338,7 @@ export function DashboardPage() {
                     }`}
                   >
                     {tx.kind === 'income' ? '+' : '-'}
-                    {formatCurrency(tx.amount, user?.currency)}
+                    {formatCurrency(tx.amount, tx.currency || user?.currency)}
                   </span>
                 </div>
               ))}

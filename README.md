@@ -113,3 +113,10 @@ See [TEST_PLAN.md](TEST_PLAN.md) for the complete QA matrix and [CODE_REVIEW.md]
 **Expense Tracker (free income & expense tracker app):** https://expense-tracker-ai.up.railway.app/
 
 Track income & expenses, budgets, EMI/bill categories and split expenses with friends — 34 currencies incl. INR (₹), works in India and worldwide for students, freelancers and businesses.
+
+## Production Operations
+
+- **REDIS_URL is required in production** (app fails fast without it): token revocation and rate limiting are shared across gunicorn workers via Redis. Reference the Redis service variable.
+- **SMTP is required for password-reset email delivery** (`SMTP_HOST`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`). Check `GET /health` → `password_reset_email` field.
+- **Backups:** enable Railway Postgres point-in-time restore / snapshots for the database service; test restore before relying on it.
+- **Error tracking:** no Sentry wired by default — enable Railway log retention/alerts, or add Sentry DSN handling when scaling.

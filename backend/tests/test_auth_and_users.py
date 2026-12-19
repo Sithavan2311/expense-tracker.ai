@@ -419,6 +419,7 @@ class TestAuthAndUsers:
         monkeypatch.setenv('SMTP_USERNAME', 'mailer')
         monkeypatch.setenv('SMTP_PASSWORD', 'mail-secret')
         monkeypatch.setenv('SMTP_FROM_EMAIL', 'no-reply@expensetracker.com')
+        monkeypatch.setenv('REDIS_URL', 'redis://localhost:6379/0')
 
         from app.core.config import get_settings
 

@@ -151,6 +151,11 @@ class AuthService:
         logger.info('Issued password reset token for user id=%s', user.id)
 
         settings = get_settings()
+        if not settings.SMTP_HOST.strip():
+            logger.warning(
+                'Password reset requested but SMTP_HOST is not configured; '
+                'reset email cannot be delivered.'
+            )
         if settings.SMTP_HOST.strip():
             await EmailService.send_password_reset_email(
                 to_email=user.email,

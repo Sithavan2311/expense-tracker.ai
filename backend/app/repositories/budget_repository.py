@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
 from app.models.budget import Budget
-from app.models.expense import Expense
+from app.models.expense import Expense, your_share_expr
 
 
 def month_date_bounds(month: str) -> tuple[date, date]:
@@ -96,7 +96,7 @@ class BudgetRepository:
         """Return (overall_spent, {category_id: spent}) using index-friendly date bounds."""
         start_date, next_month_start = month_date_bounds(month)
         stmt = (
-            select(Expense.category_id, func.coalesce(func.sum(Expense.amount), 0))
+            select(Expense.category_id, func.coalesce(func.sum(your_share_expr()), 0))
             .where(
                 Expense.user_id == user_id,
                 Expense.expense_date >= start_date,

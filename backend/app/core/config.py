@@ -92,6 +92,11 @@ class Settings(BaseSettings):
                 raise ValueError(
                     'Production environment cannot allow wildcard (*) CORS_ORIGINS.'
                 )
+            if not self.REDIS_URL.strip():
+                raise ValueError(
+                    'Production environment requires REDIS_URL (token revocation and '
+                    'rate limiting must be shared across workers, not per-process memory).'
+                )
         return self
 
     @property

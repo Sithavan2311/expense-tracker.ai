@@ -6,11 +6,11 @@ from decimal import Decimal
 from fastapi import HTTPException, status
 from sqlalchemy import extract, func, literal, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 
 from app.core.cache import cache
 from app.models.category import Category
-from app.models.expense import Expense
+from app.models.expense import Expense, your_share_expr
 from app.models.income import Income
 from app.models.user import User
 from app.repositories.notification_repository import NotificationRepository
@@ -49,7 +49,7 @@ class ReportService:
         exp_agg = (
             await self.db.execute(
                 select(
-                    func.coalesce(func.sum(Expense.amount), 0),
+                    func.coalesce(func.sum(your_share_expr()), 0),
                     func.count(Expense.id),
                 ).where(Expense.user_id == user.id)
             )
@@ -88,7 +88,7 @@ class ReportService:
                 select(
                     extract('year', Expense.expense_date),
                     extract('month', Expense.expense_date),
-                    func.coalesce(func.sum(Expense.amount), 0),
+                    func.coalesce(func.sum(your_share_expr()), 0),
                 )
                 .where(Expense.user_id == user.id)
                 .group_by(
@@ -116,7 +116,7 @@ class ReportService:
                 select(
                     Category.name,
                     Category.color,
-                    func.coalesce(func.sum(Expense.amount), 0),
+                    func.coalesce(func.sum(your_share_expr()), 0),
                 )
                 .join(Category, Expense.category_id == Category.id)
                 .where(Expense.user_id == user.id)
@@ -137,7 +137,7 @@ class ReportService:
             (
                 await self.db.scalars(
                     select(Expense)
-                    .options(joinedload(Expense.category))
+                    .options(joinedload(Expense.category), selectinload(Expense.splits))
                     .where(Expense.user_id == user.id)
                     .order_by(Expense.expense_date.desc(), Expense.created_at.desc())
                     .limit(6)
@@ -162,7 +162,8 @@ class ReportService:
                 kind='expense',
                 title=exp.description or (exp.category.name if exp.category else 'Expense'),
                 category=exp.category.name if exp.category else 'Expense',
-                amount=round(float(exp.amount), 2),
+                amount=round(float(exp.your_share_amount), 2),
+                currency=exp.currency or user.currency,
                 date=exp.expense_date,
             )
             for exp in recent_expenses
@@ -173,6 +174,7 @@ class ReportService:
                 title=inc.source or (inc.category.name if inc.category else 'Income'),
                 category=inc.category.name if inc.category else 'Income',
                 amount=round(float(inc.amount), 2),
+                currency=inc.currency or user.currency,
                 date=inc.income_date,
             )
             for inc in recent_incomes
@@ -232,7 +234,7 @@ class ReportService:
         exp_agg = (
             await self.db.execute(
                 select(
-                    func.coalesce(func.sum(Expense.amount), 0),
+                    func.coalesce(func.sum(your_share_expr()), 0),
                     func.count(Expense.id),
                 ).where(*exp_filters)
             )
@@ -254,7 +256,8 @@ class ReportService:
                 Category.name.label('category_name'),
                 Category.color.label('category_color'),
                 Expense.description.label('description'),
-                Expense.amount.label('amount'),
+                your_share_expr().label('amount'),
+                Expense.currency.label('currency'),
             )
             .join(Category, Expense.category_id == Category.id)
             .where(*exp_filters)
@@ -268,6 +271,7 @@ class ReportService:
                 Category.color.label('category_color'),
                 func.coalesce(func.nullif(Income.source, ''), Income.description).label('description'),
                 Income.amount.label('amount'),
+                Income.currency.label('currency'),
             )
             .join(Category, Income.category_id == Category.id)
             .where(*inc_filters)
@@ -291,6 +295,7 @@ class ReportService:
                 category_color=row.category_color or '#6366f1',
                 description=row.description or '—',
                 amount=round(float(row.amount), 2),
+                currency=row.currency or user.currency,
             )
             for row in paged_rows
         ]
