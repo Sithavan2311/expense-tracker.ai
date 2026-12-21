@@ -83,7 +83,7 @@ export function LandingPage() {
       <section className="mx-auto max-w-6xl px-6 pb-16 pt-14 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-4 py-1.5 text-xs font-semibold text-indigo-200">
           <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-          Built with React, FastAPI & PostgreSQL
+          Your money, clearly organized
         </span>
         <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
           Expense Tracker: Take Control of Every{' '}

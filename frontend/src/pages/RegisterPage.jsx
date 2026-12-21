@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Wallet, UserPlus } from 'lucide-react';
+import { Eye, EyeOff, Wallet, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { validateEmail, validateFullName, validatePassword } from '../utils/validators';
@@ -22,6 +22,8 @@ export function RegisterPage() {
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   function validate() {
     const next = {};
@@ -78,7 +80,9 @@ export function RegisterPage() {
               </Label>
               <Input
                 id="reg-name"
-                placeholder="Sithavan Kumar"
+                placeholder="e.g. Alex Morgan"
+                autoComplete="name"
+                required
                 value={form.full_name}
                 error={Boolean(errors.full_name)}
                 onChange={(e) => setForm({ ...form, full_name: e.target.value })}
@@ -94,6 +98,8 @@ export function RegisterPage() {
                 id="reg-email"
                 type="email"
                 placeholder="you@example.com"
+                autoComplete="email"
+                required
                 value={form.email}
                 error={Boolean(errors.email)}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -105,30 +111,63 @@ export function RegisterPage() {
               <Label htmlFor="reg-password" required>
                 Password
               </Label>
-              <Input
-                id="reg-password"
-                type="password"
-                placeholder="Min 8 chars, upper, lower, number & symbol"
-                value={form.password}
-                error={Boolean(errors.password)}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-              />
-              <FieldError message={errors.password} />
+              <div className="relative">
+                <Input
+                  id="reg-password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Create a strong password"
+                  autoComplete="new-password"
+                  required
+                  aria-describedby="reg-password-help reg-password-error"
+                  value={form.password}
+                  error={Boolean(errors.password)}
+                  className="pr-12"
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              <p id="reg-password-help" className="mt-1.5 text-xs text-slate-500">
+                Use at least 8 characters with uppercase, lowercase, a number, and a symbol.
+              </p>
+              <div id="reg-password-error"><FieldError message={errors.password} /></div>
             </div>
 
             <div>
               <Label htmlFor="reg-confirm" required>
                 Confirm Password
               </Label>
-              <Input
-                id="reg-confirm"
-                type="password"
-                placeholder="Re-enter password"
-                value={form.confirm_password}
-                error={Boolean(errors.confirm_password)}
-                onChange={(e) => setForm({ ...form, confirm_password: e.target.value })}
-              />
-              <FieldError message={errors.confirm_password} />
+              <div className="relative">
+                <Input
+                  id="reg-confirm"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  placeholder="Enter your password again"
+                  autoComplete="new-password"
+                  required
+                  aria-describedby="reg-confirm-error"
+                  value={form.confirm_password}
+                  error={Boolean(errors.confirm_password)}
+                  className="pr-12"
+                  onChange={(e) => setForm({ ...form, confirm_password: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
+                  aria-label={showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'}
+                  aria-pressed={showConfirmPassword}
+                  onClick={() => setShowConfirmPassword((visible) => !visible)}
+                >
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              <div id="reg-confirm-error"><FieldError message={errors.confirm_password} /></div>
             </div>
 
             <Button type="submit" variant="emerald" className="w-full" disabled={submitting}>
