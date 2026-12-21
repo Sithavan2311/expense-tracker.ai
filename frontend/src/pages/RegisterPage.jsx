@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Wallet, UserPlus } from 'lucide-react';
+import { Eye, EyeOff, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { validateEmail, validateFullName, validatePassword } from '../utils/validators';
@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Input, Label, FieldError } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
+import { BrandMark } from '../components/BrandMark';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -64,8 +65,8 @@ export function RegisterPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-4">
       <Card accent="emerald" className="w-full max-w-md shadow-lg">
         <CardHeader className="text-center">
-          <Link to="/" className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
-            <Wallet className="h-5 w-5" />
+          <Link to="/" aria-label="Expense Tracker home" className="mx-auto mb-2 flex h-11 w-11 items-center justify-center text-indigo-600">
+            <BrandMark className="h-9 w-9" />
           </Link>
           <CardTitle className="text-xl">Create Your Account</CardTitle>
           <CardDescription>Start tracking expenses, income, and budgets securely</CardDescription>

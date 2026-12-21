@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Wallet, LogIn } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { validateEmail } from '../utils/validators';
@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Input, Label, FieldError } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
+import { BrandMark } from '../components/BrandMark';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -47,8 +48,8 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-50 via-white to-sky-50 p-4">
       <Card accent="indigo" className="w-full max-w-md shadow-lg">
         <CardHeader className="text-center">
-          <Link to="/" className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white">
-            <Wallet className="h-5 w-5" />
+          <Link to="/" aria-label="Expense Tracker home" className="mx-auto mb-2 flex h-11 w-11 items-center justify-center text-indigo-600">
+            <BrandMark className="h-9 w-9" />
           </Link>
           <CardTitle className="text-xl">Welcome Back</CardTitle>
           <CardDescription>Sign in to manage your expenses and budgets</CardDescription>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ShieldCheck, Wallet } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { authService } from '../services/financeService';
 import { useToast } from '../context/ToastContext';
 import { validatePassword } from '../utils/validators';
@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Input, Label, FieldError } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
+import { BrandMark } from '../components/BrandMark';
 
 export function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -58,9 +59,10 @@ export function ResetPasswordPage() {
         <CardHeader className="text-center">
           <Link
             to="/"
-            className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white"
+            aria-label="Expense Tracker home"
+            className="mx-auto mb-2 flex h-11 w-11 items-center justify-center text-indigo-600"
           >
-            <Wallet className="h-5 w-5" />
+            <BrandMark className="h-9 w-9" />
           </Link>
           <CardTitle className="text-xl">Reset Password</CardTitle>
           <CardDescription>Choose a strong new password for your account</CardDescription>

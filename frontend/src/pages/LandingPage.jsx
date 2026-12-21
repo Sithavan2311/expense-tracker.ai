@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Wallet,
   TrendingUp,
   TrendingDown,
   PiggyBank,
@@ -12,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
+import { BrandMark } from '../components/BrandMark';
 
 const FEATURES = [
   {
@@ -62,12 +62,10 @@ export function LandingPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 text-white">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-rose-500 shadow-glow">
-            <Wallet className="h-5 w-5 text-white" />
-          </div>
+        <Link to="/" className="flex items-center gap-2.5 text-white" aria-label="Expense Tracker home">
+          <BrandMark className="h-8 w-8 shrink-0 brightness-0 invert" />
           <span className="text-xl font-bold tracking-tight">Expense Tracker</span>
-        </div>
+        </Link>
         <div className="flex items-center gap-3">
           <Link to="/login">
             <Button variant="ghost" className="text-slate-200 hover:bg-white/10 hover:text-white">
@@ -133,6 +131,15 @@ export function LandingPage() {
           ))}
         </div>
       </section>
+
+      <footer className="border-t border-slate-800/80">
+        <div className="mx-auto flex max-w-6xl items-center px-6 py-5">
+          <Link to="/" className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+            <BrandMark className="h-6 w-6 shrink-0 brightness-0 invert" />
+            Expense Tracker
+          </Link>
+        </div>
+      </footer>
     </div>
   );
 }

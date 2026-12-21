@@ -12,8 +12,8 @@ import {
   LogOut,
   Menu,
   X,
-  Wallet,
 } from 'lucide-react';
+import { BrandMark } from '../BrandMark';
 import { useAuth } from '../../context/AuthContext';
 import { isLocalPreviewOnly } from '../../services/api';
 import { Badge } from '../ui/Badge';
@@ -42,15 +42,13 @@ export function AppLayout() {
   const sidebarContent = (
     <div className="flex h-full flex-col bg-slate-950 text-slate-100">
       <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-rose-500 shadow-glow">
-            <Wallet className="h-5 w-5 text-white" />
-          </div>
+        <NavLink to="/dashboard" className="flex items-center gap-2.5 text-white" aria-label="Expense Tracker dashboard">
+          <BrandMark className="h-8 w-8 shrink-0 brightness-0 invert" />
           <div>
             <span className="text-base font-bold tracking-tight text-white">Expense Tracker</span>
             <p className="text-[11px] text-slate-400">Personal Finance</p>
           </div>
-        </div>
+        </NavLink>
         <button
           type="button"
           onClick={() => setMobileOpen(false)}

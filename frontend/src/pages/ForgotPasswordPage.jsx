@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { KeyRound, Wallet } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { authService } from '../services/financeService';
 import { validateEmail } from '../utils/validators';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card';
 import { Input, Label, FieldError } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { Alert } from '../components/ui/Alert';
+import { BrandMark } from '../components/BrandMark';
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -39,9 +40,10 @@ export function ForgotPasswordPage() {
         <CardHeader className="text-center">
           <Link
             to="/"
-            className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white"
+            aria-label="Expense Tracker home"
+            className="mx-auto mb-2 flex h-11 w-11 items-center justify-center text-indigo-600"
           >
-            <Wallet className="h-5 w-5" />
+            <BrandMark className="h-9 w-9" />
           </Link>
           <CardTitle className="text-xl">Forgot Password</CardTitle>
           <CardDescription>Request a single-use password reset token</CardDescription>
